@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'subodhkumar062005@gmail.com';
+    }
+
+    function isAllowedImage() {
+      return request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function isAllowedPdf() {
+      return request.resource.size > 0
+        && request.resource.size <= 20 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+    }
+
+    // Academy branding, banners, series, courses, folders, materials covers, videos, payment QR
+    match /pratibimb/{folder}/{fileName} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isAllowedImage();
+      allow delete: if isAdmin();
+    }
+
+    // Uploaded PDF Notes (admin write/delete; paid note download URLs live in Firestore material_secrets)
+    match /pratibimb_notes/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isAdmin() && isAllowedPdf();
+      allow delete: if isAdmin();
+    }
+
+    // Student payment screenshots (private to owning student and verified admin)
+    match /pratibimb_payments/{userId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == userId && isAllowedImage();
+      allow update, delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

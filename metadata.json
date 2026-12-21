@@ -1,0 +1,6 @@
+{
+  "name": "Pratibimb Academy",
+  "description": "Online test series platform for competitive exam preparation with bilingual Hindi/English support, timed tests, live rankings, and admin test management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

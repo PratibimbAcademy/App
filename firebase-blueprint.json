@@ -1,0 +1,662 @@
+{
+  "entities": {
+    "TestSeries": {
+      "title": "TestSeries",
+      "description": "A competitive exam test series catalog entry created and managed by admins.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Display name of the test series."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Detailed description of the test series."
+        },
+        "thumbnail": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Thumbnail image URL, Firebase Storage download URL, or relative app asset path."
+        },
+        "isFree": {
+          "type": "boolean",
+          "description": "Whether the series is free or paid."
+        },
+        "price": {
+          "type": "number",
+          "description": "Optional INR price for paid series."
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Exam category such as UPSC, SSC, Banking, Railways, State PCS."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the series is visible to students."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": ["name", "description", "isFree"]
+    },
+    "Test": {
+      "title": "Test",
+      "description": "An exam test belonging to a test series, embedding its complete JSON questions array inside the document.",
+      "type": "object",
+      "properties": {
+        "testName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180,
+          "description": "Name of the test."
+        },
+        "seriesId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent test_series document ID."
+        },
+        "duration": {
+          "type": "number",
+          "description": "Test duration in minutes (1 to 480)."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Controls student visibility. Students may only read published tests."
+        },
+        "questions": {
+          "type": "array",
+          "description": "Complete embedded questions array (each object holds module, question, option[], answer, solution, language)."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional short summary or instructions note."
+        },
+        "isFree": {
+          "type": "boolean",
+          "description": "Marks a test as a free demo test even inside a paid series."
+        },
+        "testType": {
+          "type": "string",
+          "enum": ["live", "upcoming", "completed", "practice"],
+          "description": "Schedule classification for the Student Panel tabs."
+        },
+        "marksPerQuestion": {
+          "type": "number",
+          "description": "Positive marks awarded per correct answer."
+        },
+        "negativeMarks": {
+          "type": "number",
+          "description": "Negative marks deducted per wrong answer."
+        },
+        "liveStartsAt": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional ISO start timestamp for live tests."
+        },
+        "liveEndsAt": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional ISO end timestamp for live tests."
+        },
+        "order": {
+          "type": "number",
+          "description": "Sort position inside the parent series."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": ["testName", "seriesId", "duration", "isPublished", "questions"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private student profile containing PII (phone, email). Accessible only to the owning user or admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "examGoal": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Privileged marker document granting Admin Panel access. Readable only by owner or existing admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid"]
+    },
+    "Attempt": {
+      "title": "Attempt",
+      "description": "A student's timed test attempt containing auto-saved responses and final graded breakdown.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "seriesId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "submitted"]
+        },
+        "attemptMode": {
+          "type": "string",
+          "enum": ["live", "later"]
+        },
+        "answers": {
+          "type": "object"
+        },
+        "markedForReview": {
+          "type": "array"
+        },
+        "timeRemainingSec": {
+          "type": "number"
+        },
+        "totalQuestions": {
+          "type": "number"
+        },
+        "score": {
+          "type": "number"
+        },
+        "maxScore": {
+          "type": "number"
+        },
+        "correct": {
+          "type": "number"
+        },
+        "wrong": {
+          "type": "number"
+        },
+        "unanswered": {
+          "type": "number"
+        },
+        "accuracy": {
+          "type": "number"
+        },
+        "timeTakenSec": {
+          "type": "number"
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "studentName",
+        "testId",
+        "seriesId",
+        "testName",
+        "status",
+        "attemptMode",
+        "answers",
+        "markedForReview",
+        "timeRemainingSec",
+        "totalQuestions",
+        "startedAt",
+        "updatedAt"
+      ]
+    },
+    "Ranking": {
+      "title": "Ranking",
+      "description": "Zero-PII public leaderboard entry written atomically when a student submits an attempt.",
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "seriesId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "attemptMode": {
+          "type": "string",
+          "enum": ["live", "later"]
+        },
+        "score": {
+          "type": "number"
+        },
+        "maxScore": {
+          "type": "number"
+        },
+        "correct": {
+          "type": "number"
+        },
+        "wrong": {
+          "type": "number"
+        },
+        "unanswered": {
+          "type": "number"
+        },
+        "accuracy": {
+          "type": "number"
+        },
+        "timeTakenSec": {
+          "type": "number"
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "attemptId",
+        "userId",
+        "testId",
+        "seriesId",
+        "studentName",
+        "attemptMode",
+        "score",
+        "maxScore",
+        "correct",
+        "wrong",
+        "unanswered",
+        "accuracy",
+        "timeTakenSec",
+        "submittedAt"
+      ]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Academy branding, theme colors, contact details, and social links stored at app_settings/branding.",
+      "type": "object",
+      "properties": {
+        "academyName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "logoUrl": { "type": "string", "maxLength": 1200 },
+        "primaryColor": { "type": "string", "maxLength": 20 },
+        "accentColor": { "type": "string", "maxLength": 20 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "contactEmail": { "type": "string", "maxLength": 180 },
+        "address": { "type": "string", "maxLength": 400 },
+        "telegramUrl": { "type": "string", "maxLength": 600 },
+        "youtubeChannelUrl": { "type": "string", "maxLength": 600 },
+        "whatsappUrl": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["academyName"]
+    },
+    "HomeBanner": {
+      "title": "HomeBanner",
+      "description": "Home page slider banner managed from the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 1200 },
+        "linkUrl": { "type": "string", "maxLength": 600 },
+        "linkLabel": { "type": "string", "maxLength": 60 },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "imageUrl", "isVisible", "order"]
+    },
+    "HomeSection": {
+      "title": "HomeSection",
+      "description": "Configurable home page section controlling layout order, heading, and visibility.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["banners", "quick_actions", "courses", "test_series", "subjects", "materials", "videos", "community"]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "order", "isVisible"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Course card displayed on the Student Home Page.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "thumbnail": { "type": "string", "maxLength": 1200 },
+        "category": { "type": "string", "maxLength": 80 },
+        "subject": { "type": "string", "maxLength": 80 },
+        "isFree": { "type": "boolean" },
+        "price": { "type": "number" },
+        "durationLabel": { "type": "string", "maxLength": 60 },
+        "externalLink": { "type": "string", "maxLength": 600 },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "isFree", "isVisible", "order"]
+    },
+    "StudyFolder": {
+      "title": "StudyFolder",
+      "description": "Hierarchical subject, category, folder, or subfolder organizing study materials.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "kind": { "type": "string", "enum": ["subject", "category", "folder"] },
+        "thumbnail": { "type": "string", "maxLength": 1200 },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "kind", "parentId", "order", "isVisible"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "PDF, study notes, or external resource link inside a folder or root library.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 800 },
+        "folderId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 80 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["pdf", "notes", "link"] },
+        "url": { "type": "string", "maxLength": 1200 },
+        "thumbnail": { "type": "string", "maxLength": 1200 },
+        "isFree": { "type": "boolean" },
+        "price": { "type": "number" },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileSize": { "type": "number" },
+        "storagePath": { "type": "string", "maxLength": 400 },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "type", "url", "order", "isVisible"]
+    },
+    "VideoClass": {
+      "title": "VideoClass",
+      "description": "YouTube video or recorded class link managed from the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 800 },
+        "subject": { "type": "string", "maxLength": 80 },
+        "youtubeUrl": { "type": "string", "maxLength": 600 },
+        "thumbnail": { "type": "string", "maxLength": 1200 },
+        "durationLabel": { "type": "string", "maxLength": 60 },
+        "isFree": { "type": "boolean" },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "youtubeUrl", "order", "isVisible"]
+    },
+    "PaymentSettings": {
+      "title": "PaymentSettings",
+      "description": "Admin-managed UPI ID, payee name, QR code URL, and instructions stored at payment_settings/upi.",
+      "type": "object",
+      "properties": {
+        "upiId": { "type": "string", "maxLength": 120 },
+        "payeeName": { "type": "string", "maxLength": 120 },
+        "qrCodeUrl": { "type": "string", "maxLength": 1200 },
+        "instructions": { "type": "string", "maxLength": 1000 },
+        "supportPhone": { "type": "string", "maxLength": 40 },
+        "isEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["upiId", "payeeName", "isEnabled"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Student manual UPI/QR payment submission awaiting admin verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "studentPhone": { "type": "string", "maxLength": 32 },
+        "studentEmail": { "type": "string", "maxLength": 180 },
+        "itemType": { "type": "string", "enum": ["course", "series", "note"] },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "itemTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["upi_intent", "qr_code"] },
+        "utr": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "screenshotUrl": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 180 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "studentName", "itemType", "itemId", "itemTitle", "amount",
+        "paymentMethod", "utr", "screenshotUrl", "status", "adminNote", "reviewedBy",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Entitlement": {
+      "title": "Entitlement",
+      "description": "Approved paid-content unlock record written atomically by admin upon payment approval.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "itemType": { "type": "string", "enum": ["course", "series", "note"] },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "itemTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "amount": { "type": "number" },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemType", "itemId", "itemTitle", "paymentId", "amount", "grantedBy", "grantedAt"]
+    },
+    "MaterialSecret": {
+      "title": "MaterialSecret",
+      "description": "Protected download URL metadata for paid PDF notes accessible only to entitled students or admins.",
+      "type": "object",
+      "properties": {
+        "url": { "type": "string", "maxLength": 1200 },
+        "storagePath": { "type": "string", "maxLength": 400 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileSize": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["url", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/test_series/{seriesId}": {
+      "schema": { "$ref": "#/entities/TestSeries" },
+      "description": "Catalog of exam test series including existing test_series/series001."
+    },
+    "/tests/{testId}": {
+      "schema": { "$ref": "#/entities/Test" },
+      "description": "Exam tests with embedded questions array including existing tests/test001."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profiles storing phone/email PII."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin role marker documents."
+    },
+    "/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/Attempt" },
+      "description": "Student test attempts and auto-saved responses."
+    },
+    "/rankings/{rankingId}": {
+      "schema": { "$ref": "#/entities/Ranking" },
+      "description": "Zero-PII live and later attempt ranking entries."
+    },
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Academy branding settings (public read on 'branding', admin write)."
+    },
+    "/home_banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/HomeBanner" },
+      "description": "Home page slider banners."
+    },
+    "/home_sections/{sectionId}": {
+      "schema": { "$ref": "#/entities/HomeSection" },
+      "description": "Dynamic home page section definitions, ordering, and visibility."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Courses displayed on the Student Home Page."
+    },
+    "/study_folders/{folderId}": {
+      "schema": { "$ref": "#/entities/StudyFolder" },
+      "description": "Subjects, categories, folders, and subfolders."
+    },
+    "/study_materials/{materialId}": {
+      "schema": { "$ref": "#/entities/StudyMaterial" },
+      "description": "PDFs, notes, and external resource links."
+    },
+    "/video_classes/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoClass" },
+      "description": "YouTube video classes and recorded lectures."
+    },
+    "/payment_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PaymentSettings" },
+      "description": "Dual UPI & QR payment configuration."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Student manual UPI payment submissions and admin verification history."
+    },
+    "/entitlements/{entitlementId}": {
+      "schema": { "$ref": "#/entities/Entitlement" },
+      "description": "Approved unlocks granting student access to paid courses, series, or notes."
+    },
+    "/material_secrets/{materialId}": {
+      "schema": { "$ref": "#/entities/MaterialSecret" },
+      "description": "Protected download URLs for paid notes."
+    }
+  }
+}

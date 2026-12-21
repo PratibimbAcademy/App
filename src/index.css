@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-hindi: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-500: #3730a3;
+  --color-brand-600: #1e3a8a;
+  --color-brand-700: #172554;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rich-question b,
+  .rich-question strong {
+    font-weight: 700;
+    color: inherit;
+  }
+
+  .rich-question i,
+  .rich-question em {
+    font-style: italic;
+  }
+
+  .rich-question ul {
+    list-style-type: disc;
+    padding-left: 1.35rem;
+    margin: 0.45rem 0;
+  }
+
+  .rich-question ol {
+    list-style-type: decimal;
+    padding-left: 1.35rem;
+    margin: 0.45rem 0;
+  }
+
+  .rich-question li {
+    margin: 0.2rem 0;
+  }
+
+  .rich-question p {
+    margin: 0.35rem 0;
+  }
+
+  .rich-question p:first-child {
+    margin-top: 0;
+  }
+
+  .rich-question p:last-child {
+    margin-bottom: 0;
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
