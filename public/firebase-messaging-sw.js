@@ -17,7 +17,7 @@ var messaging = firebase.messaging();
 messaging.onBackgroundMessage(function (payload) {
   var title = (payload.notification && payload.notification.title) || 'Pratibimb Academy';
   var body = (payload.notification && payload.notification.body) || 'You have a new update.';
-  var link = (payload.data && payload.data.url) || '/';
+  var link = (payload.data && payload.data.url) || self.registration.scope || '/';
 
   self.registration.showNotification(title, {
     body: body,
@@ -28,7 +28,7 @@ messaging.onBackgroundMessage(function (payload) {
 
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
-  var targetUrl = (event.notification.data && event.notification.data.url) || '/';
+  var targetUrl = (event.notification.data && event.notification.data.url) || self.registration.scope || '/';
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clientList) {
       for (var i = 0; i < clientList.length; i++) {

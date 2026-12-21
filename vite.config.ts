@@ -4,8 +4,17 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+const GITHUB_PAGES_BASE = '/Pratibimb-Academy-official-app/';
+
+export default defineConfig(({command}) => {
+  const base =
+    process.env.VITE_BASE_PATH ||
+    (command === 'build' && process.env.GITHUB_ACTIONS === 'true'
+      ? GITHUB_PAGES_BASE
+      : '/');
+
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),

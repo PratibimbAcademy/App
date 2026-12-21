@@ -525,7 +525,9 @@ export async function registerFcmDeviceToken(
       };
     }
 
-    const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+    const registration = await navigator.serviceWorker.register(
+      `${import.meta.env.BASE_URL}firebase-messaging-sw.js`,
+    );
     const messaging = getMessaging(app);
     const token = await getToken(messaging, {
       vapidKey,

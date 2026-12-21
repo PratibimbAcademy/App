@@ -11,7 +11,10 @@ interface SafeImageProps {
 }
 
 export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImageProps) {
-  const normalizedSrc = normalizeImageUrl(src);
+  const rawNormalized = normalizeImageUrl(src);
+  const normalizedSrc = rawNormalized.startsWith('/src/assets/')
+    ? `${import.meta.env.BASE_URL}${rawNormalized.slice(1)}`
+    : rawNormalized;
   const [failed, setFailed] = useState(false);
 
   // Reset error state whenever Admin updates the image URL
